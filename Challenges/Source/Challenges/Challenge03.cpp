@@ -1,0 +1,208 @@
+/**
+ * @file
+ * @brief Contains the Challenge03 class implementation.
+ * @author Alunya
+ * @date 06.12.2026
+ */
+
+// ****************************************************************************************************************** //
+// ** DOCUMENTATION                                                                                                   //
+// ****************************************************************************************************************** //
+
+/**
+ * @class aoc::Challenge03
+ * @brief A class template.
+ */
+
+// ****************************************************************************************************************** //
+// ** INCLUDES                                                                                                        //
+// ****************************************************************************************************************** //
+
+#include "Challenge03.hpp"
+
+#include "BaseChallenge.hpp"
+#include "../Utils/ChallengeResult.hpp"
+
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <print>
+#include <string>
+#include <vector>
+
+// ****************************************************************************************************************** //
+// ** IMPLEMENTATIONS                                                                                                 //
+// ****************************************************************************************************************** //
+
+namespace aoc {
+
+// ****************************************************************************************************************** //
+// ** HELPER                                                                                                          //
+// ****************************************************************************************************************** //
+
+namespace {
+std::size_t getIndexForOneDimension(std::size_t x, std::size_t y, std::size_t size)
+{
+    return y * size + x;
+}
+
+} // namespace
+
+// ****************************************************************************************************************** //
+// ** PUBLIC                                                                                                          //
+// ****************************************************************************************************************** //
+
+/**
+ * @brief Constructor.
+ * @param[in] filePath The path to the input file.
+ */
+Challenge03::Challenge03(const std::filesystem::path& filePath)
+        : BaseChallenge(filePath)
+{
+    if (!ReadFile()) {
+        std::println("Challenge 03:: Initialisation failed: {} not loaded", m_FilePath.string());
+        return;
+    }
+
+    std::println("Challenge 03:: Initialised with file: {}", m_FilePath.string());
+}
+
+/**
+ * @brief Runs the challenge.
+ * @return The result of the challenge including their execution times.
+ */
+ChallengeResult Challenge03::RunChallenge()
+{
+    const auto partOneStart      = std::chrono::system_clock::now();
+    m_Result.partI               = PartI();
+    const auto partOneEnd        = std::chrono::system_clock::now();
+    m_Result.executionTimePartI  = std::chrono::duration_cast<std::chrono::microseconds>(partOneEnd - partOneStart);
+
+    const auto partTwoStart      = std::chrono::system_clock::now();
+    m_Result.partII              = PartII();
+    const auto partTwoEnd        = std::chrono::system_clock::now();
+    m_Result.executionTimePartII = std::chrono::duration_cast<std::chrono::microseconds>(partTwoEnd - partTwoStart);
+
+    return m_Result;
+}
+
+// ****************************************************************************************************************** //
+// ** PROTECTED                                                                                                       //
+// ****************************************************************************************************************** //
+
+/** Do some protected implementations here. */
+
+// ****************************************************************************************************************** //
+// ** PRIVATE                                                                                                         //
+// ****************************************************************************************************************** //
+
+/**
+ * @brief Reads the input file and populates the left and right vectors.
+ * @return true When the file was read successfully, otherwise false.
+ */
+bool Challenge03::ReadFile()
+{
+    std::ifstream fileToRead(m_FilePath);
+    std::string   line{};
+
+    if (!fileToRead.is_open()) {
+        std::println("Failed to open {}...", m_FilePath.string());
+        return false;
+    }
+
+    std::println("Reading file {}...", m_FilePath.string());
+    while (std::getline(fileToRead, line)) {
+        std::println("Line: \"{}\", Length({})", line, line.size());
+
+        m_ForestSize = line.size();
+        m_Forest.append_range(line);
+
+        // std::println("Added: {}.", m_BatteryBanks.back());
+    }
+    return true;
+}
+
+std::int64_t Challenge03::PartI()
+{
+    std::println("-= Part I =-");
+    /*
+    std::println("{}", m_Forest);
+    std::println("{}", m_ForestSize);
+    */
+
+    return CountTreeSquares();
+}
+
+std::int64_t Challenge03::CountTreeSquares() const
+{
+    std::int64_t result{};
+
+    for (std::size_t posY{}; posY < m_ForestSize; posY++) {
+        for (std::size_t posX{}; posX < m_ForestSize; posX++) {
+            if (m_Forest.at(getIndexForOneDimension(posX, posY, m_ForestSize)) == '#') {
+                // std::println("{}/{} is #", posX, posY);
+                // We are starting at the biggest possible Square and go smaller.
+                for (std::size_t currentSize{m_ForestSize - 1}; currentSize > 0; currentSize--) {
+                    std::size_t tempX{posX + currentSize};
+                    std::size_t tempY{posY + currentSize};
+                    if (tempX >= m_ForestSize || tempY >= m_ForestSize) {
+                        continue;
+                    }
+                    if (m_Forest.at(getIndexForOneDimension(tempX, posY, m_ForestSize)) == '#') {
+                        if (m_Forest.at(getIndexForOneDimension(posX, tempY, m_ForestSize)) == '#') {
+                            if (m_Forest.at(getIndexForOneDimension(tempX, tempY, m_ForestSize)) == '#') {
+                                result += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+std::int64_t Challenge03::PartII()
+{
+    std::println("-= Part II =-");
+
+    return CountTreeSquaresWithRotation();
+}
+
+std::int64_t Challenge03::CountTreeSquaresWithRotation() const
+{
+    std::int64_t result{};
+
+    for (std::size_t posY{}; posY < m_ForestSize; posY++) {
+        for (std::size_t posX{}; posX < m_ForestSize; posX++) {
+            if (m_Forest.at(getIndexForOneDimension(posX, posY, m_ForestSize)) == '#') {
+                // std::println("{}/{} is #", posX, posY);
+                // We are starting at the biggest possible Square and go smaller.
+                for (std::size_t currentSize{m_ForestSize - 1}; currentSize > 0; currentSize--) {
+                    std::size_t tempX{posX + currentSize};
+                    std::size_t tempY{posY + currentSize};
+                    if (tempX >= m_ForestSize || tempY >= m_ForestSize) {
+                        continue;
+                    }
+                    if (m_Forest.at(getIndexForOneDimension(tempX, posY, m_ForestSize)) == '#') {
+                        if (m_Forest.at(getIndexForOneDimension(posX, tempY, m_ForestSize)) == '#') {
+                            if (m_Forest.at(getIndexForOneDimension(tempX, tempY, m_ForestSize)) == '#') {
+                                result += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+} // namespace aoc
+
+// ****************************************************************************************************************** //
+// ** END OF FILE                                                                                                     //
+// ****************************************************************************************************************** //
