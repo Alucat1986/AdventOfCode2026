@@ -42,9 +42,23 @@ namespace aoc {
 // ****************************************************************************************************************** //
 
 namespace {
-std::size_t getIndexForOneDimension(std::size_t x, std::size_t y, std::size_t size)
+
+struct Point {
+    std::size_t X{};
+    std::size_t Y{};
+};
+
+std::size_t getIndexForOneDimension(const Point& p, std::size_t size) noexcept
 {
-    return y * size + x;
+    return p.Y * size + p.X;
+}
+
+bool isOutOfBounds(const Point& p, std::size_t size) noexcept
+{
+    if (p.X >= size || p.Y >= size) {
+        return true;
+    }
+    return false;
 }
 
 } // namespace
@@ -140,18 +154,17 @@ std::int64_t Challenge03::CountTreeSquares() const
 
     for (std::size_t posY{}; posY < m_ForestSize; posY++) {
         for (std::size_t posX{}; posX < m_ForestSize; posX++) {
-            if (m_Forest.at(getIndexForOneDimension(posX, posY, m_ForestSize)) == '#') {
+            if (m_Forest.at(getIndexForOneDimension({posX, posY}, m_ForestSize)) == '#') {
                 // std::println("{}/{} is #", posX, posY);
                 // We are starting at the biggest possible Square and go smaller.
                 for (std::size_t currentSize{m_ForestSize - 1}; currentSize > 0; currentSize--) {
-                    std::size_t tempX{posX + currentSize};
-                    std::size_t tempY{posY + currentSize};
-                    if (tempX >= m_ForestSize || tempY >= m_ForestSize) {
+                    Point temp{.X{posX + currentSize}, .Y{posY + currentSize}};
+                    if (isOutOfBounds(temp, m_ForestSize)) {
                         continue;
                     }
-                    if (m_Forest.at(getIndexForOneDimension(tempX, posY, m_ForestSize)) == '#') {
-                        if (m_Forest.at(getIndexForOneDimension(posX, tempY, m_ForestSize)) == '#') {
-                            if (m_Forest.at(getIndexForOneDimension(tempX, tempY, m_ForestSize)) == '#') {
+                    if (m_Forest.at(getIndexForOneDimension({temp.X, posY}, m_ForestSize)) == '#') {
+                        if (m_Forest.at(getIndexForOneDimension({posX, temp.Y}, m_ForestSize)) == '#') {
+                            if (m_Forest.at(getIndexForOneDimension({temp.X, temp.Y}, m_ForestSize)) == '#') {
                                 result += 1;
                             }
                         }
@@ -177,18 +190,17 @@ std::int64_t Challenge03::CountTreeSquaresWithRotation() const
 
     for (std::size_t posY{}; posY < m_ForestSize; posY++) {
         for (std::size_t posX{}; posX < m_ForestSize; posX++) {
-            if (m_Forest.at(getIndexForOneDimension(posX, posY, m_ForestSize)) == '#') {
+            if (m_Forest.at(getIndexForOneDimension({posX, posY}, m_ForestSize)) == '#') {
                 // std::println("{}/{} is #", posX, posY);
                 // We are starting at the biggest possible Square and go smaller.
                 for (std::size_t currentSize{m_ForestSize - 1}; currentSize > 0; currentSize--) {
-                    std::size_t tempX{posX + currentSize};
-                    std::size_t tempY{posY + currentSize};
-                    if (tempX >= m_ForestSize || tempY >= m_ForestSize) {
+                    Point temp{.X{posX + currentSize}, .Y{posY + currentSize}};
+                    if (isOutOfBounds(temp, m_ForestSize)) {
                         continue;
                     }
-                    if (m_Forest.at(getIndexForOneDimension(tempX, posY, m_ForestSize)) == '#') {
-                        if (m_Forest.at(getIndexForOneDimension(posX, tempY, m_ForestSize)) == '#') {
-                            if (m_Forest.at(getIndexForOneDimension(tempX, tempY, m_ForestSize)) == '#') {
+                    if (m_Forest.at(getIndexForOneDimension({temp.X, posY}, m_ForestSize)) == '#') {
+                        if (m_Forest.at(getIndexForOneDimension({posX, temp.Y}, m_ForestSize)) == '#') {
+                            if (m_Forest.at(getIndexForOneDimension({temp.X, temp.Y}, m_ForestSize)) == '#') {
                                 result += 1;
                             }
                         }
