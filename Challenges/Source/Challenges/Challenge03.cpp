@@ -61,6 +61,17 @@ bool isOutOfBounds(const Point& p, std::size_t size) noexcept
     return false;
 }
 
+bool rotatePoint(Point& p, const Point& reference)
+{
+    // I can already see what's wrong here, but done for today...
+    if (p.X == reference.X) {
+        return false;
+    }
+    p.X -= 1;
+    p.Y += 1;
+    return true;
+}
+
 } // namespace
 
 // ****************************************************************************************************************** //
@@ -158,13 +169,16 @@ std::int64_t Challenge03::CountTreeSquares() const
                 // std::println("{}/{} is #", posX, posY);
                 // We are starting at the biggest possible Square and go smaller.
                 for (std::size_t currentSize{m_ForestSize - 1}; currentSize > 0; currentSize--) {
-                    Point temp{.X{posX + currentSize}, .Y{posY + currentSize}};
-                    if (isOutOfBounds(temp, m_ForestSize)) {
+                    Point tempTR{.X{posX + currentSize}, .Y{posY}};
+                    Point tempBR{.X{posX + currentSize}, .Y{posY + currentSize}};
+                    Point tempBL{.X{posX}, .Y{posY + currentSize}};
+                    if (isOutOfBounds(tempTR, m_ForestSize) || isOutOfBounds(tempBR, m_ForestSize) ||
+                        isOutOfBounds(tempBL, m_ForestSize)) {
                         continue;
                     }
-                    if (m_Forest.at(getIndexForOneDimension({temp.X, posY}, m_ForestSize)) == '#') {
-                        if (m_Forest.at(getIndexForOneDimension({posX, temp.Y}, m_ForestSize)) == '#') {
-                            if (m_Forest.at(getIndexForOneDimension({temp.X, temp.Y}, m_ForestSize)) == '#') {
+                    if (m_Forest.at(getIndexForOneDimension(tempTR, m_ForestSize)) == '#') {
+                        if (m_Forest.at(getIndexForOneDimension(tempBR, m_ForestSize)) == '#') {
+                            if (m_Forest.at(getIndexForOneDimension(tempBL, m_ForestSize)) == '#') {
                                 result += 1;
                             }
                         }
@@ -194,13 +208,16 @@ std::int64_t Challenge03::CountTreeSquaresWithRotation() const
                 // std::println("{}/{} is #", posX, posY);
                 // We are starting at the biggest possible Square and go smaller.
                 for (std::size_t currentSize{m_ForestSize - 1}; currentSize > 0; currentSize--) {
-                    Point temp{.X{posX + currentSize}, .Y{posY + currentSize}};
-                    if (isOutOfBounds(temp, m_ForestSize)) {
+                    Point tempTR{.X{posX + currentSize}, .Y{posY}};
+                    Point tempBR{.X{posX + currentSize}, .Y{posY + currentSize}};
+                    Point tempBL{.X{posX}, .Y{posY + currentSize}};
+                    if (isOutOfBounds(tempTR, m_ForestSize) || isOutOfBounds(tempBR, m_ForestSize) ||
+                        isOutOfBounds(tempBL, m_ForestSize)) {
                         continue;
                     }
-                    if (m_Forest.at(getIndexForOneDimension({temp.X, posY}, m_ForestSize)) == '#') {
-                        if (m_Forest.at(getIndexForOneDimension({posX, temp.Y}, m_ForestSize)) == '#') {
-                            if (m_Forest.at(getIndexForOneDimension({temp.X, temp.Y}, m_ForestSize)) == '#') {
+                    if (m_Forest.at(getIndexForOneDimension(tempTR, m_ForestSize)) == '#') {
+                        if (m_Forest.at(getIndexForOneDimension(tempBR, m_ForestSize)) == '#') {
+                            if (m_Forest.at(getIndexForOneDimension(tempBL, m_ForestSize)) == '#') {
                                 result += 1;
                             }
                         }
