@@ -43,6 +43,13 @@ namespace aoc {
 
 namespace {
 
+enum class PointType {
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight
+};
+
 struct Point {
     std::size_t X{};
     std::size_t Y{};
@@ -53,23 +60,34 @@ std::size_t getIndexForOneDimension(const Point& p, std::size_t size) noexcept
     return p.Y * size + p.X;
 }
 
-bool isOutOfBounds(const Point& p, std::size_t size) noexcept
+constexpr bool isOutOfBounds(const Point& p, std::size_t size) noexcept
 {
-    if (p.X >= size || p.Y >= size) {
-        return true;
-    }
-    return false;
+    return p.X < 0 || p.X >= size || p.Y < 0 || p.Y >= size;
 }
 
-bool rotatePoint(Point& p, const Point& reference)
+bool rotatePoint(Point& p, const Point& reference, std::size_t size, PointType type) noexcept
 {
-    // I can already see what's wrong here, but done for today...
-    if (p.X == reference.X) {
-        return false;
+    bool rotated{false};
+
+    switch (type) {
+        case PointType::TopLeft:
+            break;
+        case PointType::TopRight:
+            if (p.X != reference.X + 1 && p.Y != reference.Y + size - 1) {
+                p.X     -= 1;
+                p.Y     += 1;
+                rotated  = true;
+            }
+            break;
+        case PointType::BottomLeft:
+            if (p.X != reference.X + size - 1 && p.Y != reference.Y + 1) {}
+            break;
+        case PointType::BottomRight:
+            if (p.X != reference.X + size - 1 && p.Y != reference.Y + size + 1) {}
+            break;
     }
-    p.X -= 1;
-    p.Y += 1;
-    return true;
+
+    return rotated;
 }
 
 } // namespace
