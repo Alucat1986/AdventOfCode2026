@@ -77,7 +77,7 @@ PositionInfo constructPositionInfo(std::string_view instruction)
         found           = instruction.find_first_of(" ");
         instruction     = instruction.substr(found + 1);
         auto        pos = instruction.find_first_of(",");
-        Coordinates coords{.X{std::stoll(std::string(instruction.substr(0, pos - 1)))},
+        Coordinates coords{.X{std::stoll(std::string(instruction.substr(0, pos)))},
                            .Y{std::stoll(std::string(instruction.substr(pos + 1)))}};
         result.Data = coords;
     }
@@ -120,35 +120,43 @@ void printPositionInfo(const PositionInfo& info)
     }
 }
 
-PositionInfo findShovel(PositionInfo toFind, const std::vector<std::string>& instructions)
+Coordinates resolvePosition(std::string_view name, const std::vector<std::string>& instructions)
 {
-    if (const auto* coords = std::get_if<Coordinates>(&toFind.Data)) {
-        return toFind;
-    }
-    else if (const auto* between = std::get_if<Between>(&toFind.Data)) {
-        const auto   foundA = std::ranges::find_if(instructions, [&between](const std::string_view instruction) {
-            return instruction.starts_with(between->A);
-        });
-        PositionInfo nextA  = constructPositionInfo(*foundA);
-        nextA               = findShovel(nextA, instructions);
+    const auto found = std::ranges::find_if(instructions, [name](const std::string_view instruction) {
+        return instruction.starts_with(std::string(name) + " "); // Cheaty :3
+    });
 
-        const auto   foundB = std::ranges::find_if(instructions, [&between](const std::string_view instruction) {
-            return instruction.starts_with(between->B);
-        });
-        PositionInfo nextB  = constructPositionInfo(*foundB);
-        nextB               = findShovel(nextB, instructions);
-
-        // Do stuff with those.
-    }
-    else if (const auto* from = std::get_if<From>(&toFind.Data)) {
-        const auto found = std::ranges::find_if(
-            instructions, [&from](const std::string_view instruction) { return instruction.starts_with(from->Name); });
-        PositionInfo next = constructPositionInfo(*found);
-        next              = findShovel(next, instructions);
+    if (found == instructions.end()) {
+        std::println("Instruction \"{}\" not found!", name);
+        return {};
     }
 
-    // Should never be reached, I guess.
-    return {};
+    const PositionInfo info = constructPositionInfo(*found);
+    printPositionInfo(info);
+
+    if (const auto* coords = std::get_if<Coordinates>(&info.Data)) {
+        return *coords;
+    }
+    else if (const auto* between = std::get_if<Between>(&info.Data)) {
+        const Coordinates a = resolvePosition(between->A, instructions);
+        const Coordinates b = resolvePosition(between->B, instructions);
+
+        printPositionInfo({.Name{between->A}, .Data{a}});
+        printPositionInfo({.Name{between->B}, .Data{b}});
+
+        return Coordinates{.X{(a.X + b.X) / 2}, .Y{(a.Y + b.Y) / 2}};
+    }
+    else if (const auto* from = std::get_if<From>(&info.Data)) {
+        const Coordinates origin = resolvePosition(from->Name, instructions);
+
+        printPositionInfo({.Name{from->Name}, .Data{origin}});
+
+        return Coordinates{.X{origin.X + from->Difference.X}, .Y{origin.Y + from->Difference.Y}};
+    }
+    else {
+        std::println("Unknown Position \"{}\"!", name);
+        return {};
+    }
 }
 
 } // namespace
@@ -239,7 +247,7 @@ std::int64_t Challenge07::PartI()
     printPositionInfo(Shovel);
 
     // Does probably not work anyway.
-    // Shovel = findShovel(Shovel, m_Instructions);
+    Shovel.Data = resolvePosition(Shovel.Name, m_Instructions);
     printPositionInfo(Shovel);
     return result;
 }
