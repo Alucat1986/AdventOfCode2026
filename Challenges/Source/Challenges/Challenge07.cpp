@@ -246,7 +246,6 @@ std::int64_t Challenge07::PartI()
     PositionInfo Shovel = constructPositionInfo(*found);
     printPositionInfo(Shovel);
 
-    // Does probably not work anyway.
     Shovel.Data = resolvePosition(Shovel.Name, m_Instructions);
     printPositionInfo(Shovel);
     return result;
@@ -255,10 +254,20 @@ std::int64_t Challenge07::PartI()
 std::int64_t Challenge07::PartII()
 {
     std::int64_t result{};
-    std::string  searchFor{"SHOVEL"};
+    std::string  searchFor{"X"};
 
     std::println("Part II starts...");
+    const auto found = std::ranges::find_if(m_Instructions, [&searchFor](const std::string_view instruction) {
+        return instruction.starts_with(searchFor);
+    });
+    /*
+    std::println("Found: {}", *found);
+    PositionInfo X = constructPositionInfo(*found);
+    printPositionInfo(X);
 
+    X.Data = resolvePosition(X.Name, m_Instructions);
+    printPositionInfo(X);
+    */
     return result;
 }
 
