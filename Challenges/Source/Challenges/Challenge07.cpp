@@ -1,0 +1,261 @@
+/**
+ * @file
+ * @brief Contains the Challenge07 class implementation.
+ * @author Alunya
+ * @date 15.12.2025
+ */
+
+// ****************************************************************************************************************** //
+// ** DOCUMENTATION                                                                                                   //
+// ****************************************************************************************************************** //
+
+/**
+ * @class aoc::Challenge07
+ * @brief A class template.
+ */
+
+// ****************************************************************************************************************** //
+// ** INCLUDES                                                                                                        //
+// ****************************************************************************************************************** //
+
+#include "Challenge07.hpp"
+
+#include "BaseChallenge.hpp"
+#include "../Utils/ChallengeResult.hpp"
+
+#include <algorithm>
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <print>
+#include <string>
+#include <string_view>
+#include <variant>
+#include <vector>
+
+// ****************************************************************************************************************** //
+// ** IMPLEMENTATIONS                                                                                                 //
+// ****************************************************************************************************************** //
+
+namespace aoc {
+
+// ****************************************************************************************************************** //
+// ** HELPER                                                                                                          //
+// ****************************************************************************************************************** //
+
+namespace {
+
+struct Coordinates {
+    std::int64_t X{};
+    std::int64_t Y{};
+};
+
+struct Between {
+    std::string A{};
+    std::string B{};
+};
+
+struct From {
+    std::string Name{};
+    Coordinates Difference{};
+};
+
+struct PositionInfo {
+    std::string                              Name{};
+    std::variant<Coordinates, Between, From> Data;
+};
+
+PositionInfo constructPositionInfo(std::string_view instruction)
+{
+    auto         found = instruction.find_first_of(" ");
+    PositionInfo result{.Name{instruction.substr(0, found)}};
+    instruction = instruction.substr(found + 1);
+    found       = instruction.find_first_of(" ");
+    instruction = instruction.substr(found + 1);
+    if (instruction.starts_with("at")) {
+        found           = instruction.find_first_of(" ");
+        instruction     = instruction.substr(found + 1);
+        auto        pos = instruction.find_first_of(",");
+        Coordinates coords{.X{std::stoll(std::string(instruction.substr(0, pos - 1)))},
+                           .Y{std::stoll(std::string(instruction.substr(pos + 1)))}};
+        result.Data = coords;
+    }
+    else if (instruction.starts_with("between")) {
+        found       = instruction.find_first_of(" ");
+        instruction = instruction.substr(found + 1);
+        found       = instruction.find_first_of(" ");
+        Between between{.A{instruction.substr(0, found)}};
+        instruction = instruction.substr(found + 1);
+        found       = instruction.find_first_of(" ");
+        between.B   = instruction.substr(found + 1);
+        result.Data = between;
+    }
+    else {
+        found = instruction.find_first_of(",");
+        From from{.Difference{.X{std::stoll(std::string(instruction.substr(0, found)))}}};
+        instruction       = instruction.substr(found + 1);
+        found             = instruction.find_first_of(" ");
+        from.Difference.Y = std::stoll(std::string(instruction.substr(0, found)));
+        instruction       = instruction.substr(found + 1);
+        found             = instruction.find_first_of(" ");
+        instruction       = instruction.substr(found + 1);
+        from.Name         = instruction;
+        result.Data       = from;
+    }
+    return result;
+}
+
+void printPositionInfo(const PositionInfo& info)
+{
+    std::println("Name: \"{}\"", info.Name);
+    if (const auto* coords = std::get_if<Coordinates>(&info.Data)) {
+        std::println("Coordinates: ({}/{})", coords->X, coords->Y);
+    }
+    else if (const auto* between = std::get_if<Between>(&info.Data)) {
+        std::println("Between \"{}\" and \"{}\"", between->A, between->B);
+    }
+    else if (const auto* from = std::get_if<From>(&info.Data)) {
+        std::println("{}, {} from \"{}\"", from->Difference.X, from->Difference.Y, from->Name);
+    }
+}
+
+PositionInfo findShovel(PositionInfo toFind, const std::vector<std::string>& instructions)
+{
+    if (const auto* coords = std::get_if<Coordinates>(&toFind.Data)) {
+        return toFind;
+    }
+    else if (const auto* between = std::get_if<Between>(&toFind.Data)) {
+        const auto   foundA = std::ranges::find_if(instructions, [&between](const std::string_view instruction) {
+            return instruction.starts_with(between->A);
+        });
+        PositionInfo nextA  = constructPositionInfo(*foundA);
+        nextA               = findShovel(nextA, instructions);
+
+        const auto   foundB = std::ranges::find_if(instructions, [&between](const std::string_view instruction) {
+            return instruction.starts_with(between->B);
+        });
+        PositionInfo nextB  = constructPositionInfo(*foundB);
+        nextB               = findShovel(nextB, instructions);
+
+        // Do stuff with those.
+    }
+    else if (const auto* from = std::get_if<From>(&toFind.Data)) {
+        const auto found = std::ranges::find_if(
+            instructions, [&from](const std::string_view instruction) { return instruction.starts_with(from->Name); });
+        PositionInfo next = constructPositionInfo(*found);
+        next              = findShovel(next, instructions);
+    }
+
+    // Should never be reached, I guess.
+    return {};
+}
+
+} // namespace
+
+// ****************************************************************************************************************** //
+// ** PUBLIC                                                                                                          //
+// ****************************************************************************************************************** //
+
+/**
+ * @brief Constructor.
+ * @param[in] filePath The path to the input file.
+ */
+Challenge07::Challenge07(const std::filesystem::path& filePath)
+        : BaseChallenge(filePath)
+{
+    if (!ReadFile()) {
+        std::println("Challenge 07:: Initialisation failed: {} not loaded", m_FilePath.string());
+        return;
+    }
+
+    std::println("Challenge 07:: Initialised with file: {}", m_FilePath.string());
+}
+
+/**
+ * @brief Runs the challenge.
+ * @return The result of the challenge including their execution times.
+ */
+ChallengeResult Challenge07::RunChallenge()
+{
+    const auto partOneStart      = std::chrono::system_clock::now();
+    m_Result.partI               = PartI();
+    const auto partOneEnd        = std::chrono::system_clock::now();
+    m_Result.executionTimePartI  = std::chrono::duration_cast<std::chrono::microseconds>(partOneEnd - partOneStart);
+
+    const auto partTwoStart      = std::chrono::system_clock::now();
+    m_Result.partII              = PartII();
+    const auto partTwoEnd        = std::chrono::system_clock::now();
+    m_Result.executionTimePartII = std::chrono::duration_cast<std::chrono::microseconds>(partTwoEnd - partTwoStart);
+
+    return m_Result;
+}
+
+// ****************************************************************************************************************** //
+// ** PROTECTED                                                                                                       //
+// ****************************************************************************************************************** //
+
+/** Do some protected implementations here. */
+
+// ****************************************************************************************************************** //
+// ** PRIVATE                                                                                                         //
+// ****************************************************************************************************************** //
+
+/**
+ * @brief Reads the input file and populates the left and right vectors.
+ * @return true When the file was read successfully, otherwise false.
+ */
+bool Challenge07::ReadFile()
+{
+    std::ifstream fileToRead(m_FilePath);
+    std::string   line{};
+
+    if (!fileToRead.is_open()) {
+        std::println("Failed to open {}...", m_FilePath.string());
+        return false;
+    }
+
+    std::println("Reading file {}...", m_FilePath.string());
+    while (std::getline(fileToRead, line)) {
+        std::println("Line: \"{}\", Length({})", line, line.size());
+
+        m_Instructions.push_back(line);
+    }
+    return true;
+}
+
+std::int64_t Challenge07::PartI()
+{
+    std::int64_t result{};
+    std::string  searchFor{"SHOVEL"};
+
+    std::println("Part I starts...");
+    const auto found = std::ranges::find_if(m_Instructions, [&searchFor](const std::string_view instruction) {
+        return instruction.starts_with(searchFor);
+    });
+
+    std::println("Found: {}", *found);
+    PositionInfo Shovel = constructPositionInfo(*found);
+    printPositionInfo(Shovel);
+
+    // Does probably not work anyway.
+    // Shovel = findShovel(Shovel, m_Instructions);
+    printPositionInfo(Shovel);
+    return result;
+}
+
+std::int64_t Challenge07::PartII()
+{
+    std::int64_t result{};
+    std::string  searchFor{"SHOVEL"};
+
+    std::println("Part II starts...");
+
+    return result;
+}
+
+} // namespace aoc
+
+// ****************************************************************************************************************** //
+// ** END OF FILE                                                                                                     //
+// ****************************************************************************************************************** //
