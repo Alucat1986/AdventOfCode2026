@@ -70,6 +70,12 @@ void App::HandleUserInput()
     else if (m_Input == 'p' || m_Input == 'P') {
         m_Menu.previousPage();
     }
+    else if (m_Input == 'i' || m_Input == 'I') {
+        m_Example = false;
+    }
+    else if (m_Input == 'e' || m_Input == 'E') {
+        m_Example = true;
+    }
     else if (m_Input == 'r' || m_Input == 'R') {
         StartChallenge(m_Menu.getSelectedChallenge());
     }
@@ -91,9 +97,15 @@ void App::StartChallenge(std::uint16_t challengeNumber)
     if (challengeNumber < 10) {
         tmpFile += "0";
     }
-    // tmpFile += std::to_string(challengeNumber) + "_example.txt";
-    tmpFile += std::to_string(challengeNumber) + "_input.txt";
-    path     = path / tmpFile;
+
+    if (m_Example) {
+        tmpFile += std::to_string(challengeNumber) + "_example.txt";
+    }
+    else {
+        tmpFile += std::to_string(challengeNumber) + "_input.txt";
+    }
+
+    path = path / tmpFile;
 
     ChallengeResult result;
 

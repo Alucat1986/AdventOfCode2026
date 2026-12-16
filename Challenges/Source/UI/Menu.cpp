@@ -34,6 +34,7 @@ void Menu::showMenu() const
     std::cout << "\n";
     std::cout << "=============== Next Page(n), Previous Page(p) ==============\n";
     std::cout << "=================  Run Challenge(r),Quit(q) =================\n";
+    std::cout << "===================  Example(e), Input(i) ===================\n";
     std::cout << "\n";
     displayChallenges();
     std::cout << "-------------------------------------------------------------\n";

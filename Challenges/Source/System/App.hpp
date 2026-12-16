@@ -35,6 +35,7 @@ private:
 private:
     bool m_Running{true};
     char m_Input{'o'};
+    bool m_Example{true};
 
     Menu m_Menu;
 };
