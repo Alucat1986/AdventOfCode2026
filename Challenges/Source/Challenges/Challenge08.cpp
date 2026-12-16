@@ -144,6 +144,8 @@ bool Challenge08::ReadFile()
 
 std::int64_t Challenge08::PartI()
 {
+    std::println("-= Part I =-");
+
     std::int64_t result{};
     std::string  password{m_Seed};
 
@@ -165,6 +167,8 @@ void Challenge08::ExtendSeed(std::string& result) const
 
 std::int64_t Challenge08::PartII()
 {
+    std::println("-= Part II =-");
+
     std::int64_t result{};
     std::string  password{m_Seed};
     m_PasswordStart += 100'000'000'000'000;

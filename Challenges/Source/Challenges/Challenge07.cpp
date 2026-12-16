@@ -234,6 +234,8 @@ bool Challenge07::ReadFile()
 
 std::int64_t Challenge07::PartI()
 {
+    std::println("-= Part I =-");
+
     std::int64_t result{};
     std::string  searchFor{"SHOVEL"};
 
@@ -253,6 +255,8 @@ std::int64_t Challenge07::PartI()
 
 std::int64_t Challenge07::PartII()
 {
+    std::println("-= Part II =-");
+
     std::int64_t result{};
     std::string  searchFor{"X"};
 

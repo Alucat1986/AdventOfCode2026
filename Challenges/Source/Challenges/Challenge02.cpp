@@ -113,9 +113,9 @@ bool Challenge02::ReadFile()
 
 std::int64_t Challenge02::PartI()
 {
-    std::int64_t result{};
     std::println("-= Part I =-");
 
+    std::int64_t                                result{};
     const std::unordered_map<char, std::size_t> waypointIndices{{'r', 0}, {'o', 1}, {'y', 2},
                                                                 {'g', 3}, {'b', 4}, {'v', 5}};
     std::size_t                                 currentIndex{0};
@@ -135,9 +135,9 @@ std::int64_t Challenge02::PartI()
 
 std::int64_t Challenge02::PartII()
 {
-    std::int64_t result{};
     std::println("-= Part II =-");
 
+    std::int64_t                 result{};
     std::map<char, std::int64_t> waypointCounts{};
     std::ranges::for_each(m_RobotProgram, [&waypointCounts](char waypoint) { ++waypointCounts[waypoint]; });
 

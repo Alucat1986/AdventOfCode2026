@@ -121,6 +121,8 @@ bool Challenge01::ReadFile()
 
 std::int64_t Challenge01::PartI()
 {
+    std::println("-= Part I =-");
+
     std::map<std::int64_t, std::int64_t> identifierCounts{};
     std::ranges::for_each(m_Identifiers, [&identifierCounts](std::int64_t id) { ++identifierCounts[id]; });
 
@@ -136,6 +138,8 @@ std::int64_t Challenge01::PartI()
 
 std::int64_t Challenge01::PartII()
 {
+    std::println("-= Part II =-");
+
     std::map<std::int64_t, std::int64_t> identifierCounts{};
     std::ranges::for_each(m_Identifiers, [&identifierCounts](std::int64_t id) { ++identifierCounts[id]; });
 
