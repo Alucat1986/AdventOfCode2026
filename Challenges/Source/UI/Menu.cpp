@@ -50,9 +50,12 @@ void Menu::nextPage()
 {
     if (mCurrentPage < mTotalPages - 1) {
         mCurrentPage++;
+        mSelectedChallenge += 10;
     }
     else if (mCurrentPage == mTotalPages - 1) {
-        mCurrentPage = 0;
+        mCurrentPage        = 0;
+        mSelectedChallenge -= 10 * (mTotalPages - 1);
+        ;
     }
 }
 
@@ -63,9 +66,11 @@ void Menu::previousPage()
 {
     if (mCurrentPage > 0) {
         mCurrentPage--;
+        mSelectedChallenge -= 10;
     }
     else if (mCurrentPage == 0) {
-        mCurrentPage = static_cast<std::uint16_t>(mTotalPages - 1);
+        mCurrentPage        = static_cast<std::uint16_t>(mTotalPages - 1);
+        mSelectedChallenge += 10 * (mTotalPages - 1);
     }
 }
 
